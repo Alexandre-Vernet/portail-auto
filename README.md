@@ -35,8 +35,9 @@ aucun secret.
 
 ## État actuel
 
-- Étape 1 en préparation : choix de l'outil de capture et configuration du
-  téléphone + certificat. Voir `docs/01-capture.md`.
+- **Étape 1 (capture) en cours.** Chemin retenu : téléphone **non rooté** +
+  **HTTP Toolkit** + **USB/ADB**. Plan B si pinning : repatch APK via `apk-mitm`.
+  Voir `docs/01-capture.md`.
 
 ## Avertissements
 

@@ -20,6 +20,18 @@ Téléphone Android  →  Proxy (PC, HTTPS déchiffré)  →  Internet / Intrato
 | **mitmproxy**  | Scriptable, gratuit, puissant              | À l'aise en ligne de commande |
 | **Charles / Proxyman** | GUI confortable                      | Alternative |
 
+## Chemin retenu
+
+- **Appareil** : téléphone Android **non rooté**.
+- **Outil** : **HTTP Toolkit** (embarque son propre ADB, rien d'autre à installer).
+- **Connexion** : **USB + débogage USB** activé → interception « Android device
+  via ADB ».
+
+Première tentative : capture directe. Beaucoup d'apps font confiance au
+certificat utilisateur et seront lisibles immédiatement. Si l'app Intratone
+refuse (pinning ou pas de confiance au CA user), on passe au **plan B : repatch
+de l'APK** avec `apk-mitm` (voir plus bas), seule voie sans root.
+
 ## Procédure (HTTP Toolkit, chemin recommandé)
 
 1. Installer **HTTP Toolkit** sur le PC (Windows).
@@ -30,6 +42,16 @@ Téléphone Android  →  Proxy (PC, HTTPS déchiffré)  →  Internet / Intrato
    liste (filtrer par domaine Intratone).
 5. Noter : **URL complète**, **méthode**, **en-têtes** (surtout `Authorization`
    / cookie / token), **corps** de la requête et de la réponse.
+
+## Plan B : repatch de l'APK (si pinning / CA user refusé, sans root)
+
+1. Récupérer l'APK d'Intratone installé sur le téléphone (ex. via `adb` :
+   `adb shell pm path com.intratone...` puis `adb pull`), ou un APK/XAPK fiable.
+2. `npx apk-mitm mon-app.apk` → produit un APK repatché qui accepte les CA user
+   et désactive le network-security-config/pinning courant.
+3. Désinstaller l'app officielle, installer l'APK patché, refaire la capture.
+4. Si l'app a un pinning fort non neutralisé par `apk-mitm`, passer à Frida
+   (nécessite root ou injection gadget) — on verra à ce moment-là.
 
 ## Obstacle n°1 : Certificate pinning
 
