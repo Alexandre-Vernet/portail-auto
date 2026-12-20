@@ -1,0 +1,23 @@
+# Captures brutes — peuvent contenir des tokens/identifiants
+captures/
+*.har
+*.flow
+*.saz
+
+# Secrets
+.env
+*.env
+secrets.*
+credentials.*
+
+# APK
+*.apk
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node (backend à venir)
+node_modules/
