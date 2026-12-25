@@ -29,7 +29,7 @@ android-auto/
         car/
           PortailCarAppService.java  — point d'entrée Android Auto
           PortailSession.java
-          PortailScreen.java         — écran voiture (GridTemplate, 1 grand bouton)
+          PortailScreen.java         — écran voiture (MessageTemplate + bouton)
       res/
         xml/automotive_app_desc.xml  — déclare la capacité Car App "template"
         drawable/ic_state_*.xml      — icônes du bouton (repos / succès / échec)
@@ -41,9 +41,16 @@ android-auto/
 
 - **Écran voiture : pas de XML.** C'est Android Auto qui dessine l'écran ; l'app
   décrit un *template* en Java (`PortailScreen.buildTemplate()`) : un
-  `GridTemplate` à un élément, taille `ITEM_SIZE_LARGE`, image
-  `IMAGE_TYPE_LARGE` en forme de cercle, titre + ligne d'état. On ne contrôle
-  ni la disposition, ni les polices, ni le fond.
+  **`MessageTemplate`** (message centré = ligne d'état, icône d'état, un bouton
+  d'action principal « Ouvrir le portail » dont la couleur suit l'état). On ne
+  contrôle ni la disposition, ni les polices, ni le fond.
+- **Gabarit choisi : `MessageTemplate`**, après comparaison dans le simulateur
+  (DHU) avec `GridTemplate` (grand bouton rond dans une grille) et
+  `PaneTemplate` (fiche avec image + bouton). Préféré visuellement.
+  La grille reste dans l'historique git (commit `8100971`). Attention : pour la
+  catégorie IOT la doc recommande `GridTemplate` ; `MessageTemplate` est
+  accepté par le DHU mais **pas encore vérifié dans une vraie voiture**. Si une
+  unité centrale le refusait (écran d'erreur générique), revenir à la grille.
 - **Écran téléphone** : vraies vues Android (`activity_main.xml`).
 - **États** (`GateState`), identiques des deux côtés : bleu au repos, spinner
   pendant l'appel, vert + coche après l'ouverture, rouge + « ! » après un
@@ -103,8 +110,8 @@ Trois déclarations, chacune à un endroit précis du projet :
   ajoutée en Car App Library 1.3.0) dans un `<meta-data>` **de `<application>`**.
 
 La catégorie IOT est faite pour ce cas d'usage (contrôler un équipement
-connecté depuis la voiture) ; `GridTemplate` est le template recommandé
-(`PortailScreen`). Bibliothèque : `androidx.car.app` **1.8.0**. Sources :
+connecté depuis la voiture) ; `GridTemplate` est le template recommandé par
+la doc, mais l'écran utilise `MessageTemplate` (voir « Interface »). Bibliothèque : `androidx.car.app` **1.8.0**. Sources :
 developer.android.com/training/cars/apps/auto et /iot.
 
 ### Pièges rencontrés (à ne pas refaire)
@@ -127,8 +134,8 @@ a rencontré une erreur inattendue » dans Android Auto :
    (Corrigé de façon préventive pendant le diagnostic ; l'échec réel venait
    du point 2.)
 
-Autre piège évité : un `GridItem` en état « chargement » ne doit pas porter
-d'image, sinon la bibliothèque lève une exception au premier appui.
+Autre piège évité : un gabarit en état « chargement » (`GridItem`,
+`MessageTemplate`, `Pane`) ne doit porter ni image/icône ni action, sinon la bibliothèque lève une exception au premier appui.
 
 ### Méthode de diagnostic
 

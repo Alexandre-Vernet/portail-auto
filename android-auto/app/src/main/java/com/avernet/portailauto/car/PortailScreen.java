@@ -9,10 +9,9 @@ import androidx.car.app.CarContext;
 import androidx.car.app.CarToast;
 import androidx.car.app.Screen;
 import androidx.car.app.model.Action;
+import androidx.car.app.model.CarColor;
 import androidx.car.app.model.CarIcon;
-import androidx.car.app.model.GridItem;
-import androidx.car.app.model.GridTemplate;
-import androidx.car.app.model.ItemList;
+import androidx.car.app.model.MessageTemplate;
 import androidx.car.app.model.Template;
 import androidx.core.graphics.drawable.IconCompat;
 import androidx.lifecycle.DefaultLifecycleObserver;
@@ -27,12 +26,14 @@ import java.text.DateFormat;
 import java.util.Date;
 
 /**
- * Écran unique affiché sur l'écran de la voiture : un grand bouton rond
- * « Ouvrir le portail » avec une ligne d'état. Le bouton passe au vert (coche)
- * après l'ouverture, au rouge (!) en cas d'échec, puis revient à l'état normal.
+ * Écran unique affiché sur l'écran de la voiture : un message centré avec une
+ * icône d'état et un bouton « Ouvrir le portail ». Le bouton et l'icône passent
+ * au vert (coche) après l'ouverture, au rouge (!) en cas d'échec, puis
+ * reviennent à l'état normal.
  *
- * Catégorie IOT de la Car App Library : GridTemplate. C'est l'hôte Android
- * Auto qui dessine l'écran, on ne contrôle que les éléments du template.
+ * Gabarit MessageTemplate (choisi après comparaison avec GridTemplate et
+ * PaneTemplate, voir docs/02-android-auto.md). C'est l'hôte Android Auto qui
+ * dessine l'écran, on ne contrôle que les éléments du template.
  */
 public final class PortailScreen extends Screen {
 
@@ -76,37 +77,45 @@ public final class PortailScreen extends Screen {
     }
 
     private Template buildTemplate() {
-        GridItem.Builder item = new GridItem.Builder();
+        MessageTemplate.Builder message = new MessageTemplate.Builder(currentStatusLine())
+                .setTitle(getCarContext().getString(R.string.app_name))
+                .setHeaderAction(Action.APP_ICON);
         if (state == GateState.LOADING) {
-            // Un GridItem en chargement ne doit pas porter d'image.
-            item.setTitle(getCarContext().getString(R.string.open_button_loading))
-                    .setLoading(true);
+            // Un message en chargement ne doit porter ni icône ni action.
+            message.setLoading(true);
         } else {
             CarIcon icon = new CarIcon.Builder(
                     IconCompat.createWithResource(getCarContext(), state.iconRes))
                     .build();
-            item.setTitle(getCarContext().getString(R.string.open_button_idle))
-                    .setText(currentStatusLine())
-                    .setImage(icon, GridItem.IMAGE_TYPE_LARGE)
-                    .setOnClickListener(this::onOpenClicked);
+            Action open = new Action.Builder()
+                    .setTitle(getCarContext().getString(R.string.open_button_idle))
+                    .setBackgroundColor(buttonColor())
+                    .setFlags(Action.FLAG_PRIMARY)
+                    .setOnClickListener(this::onOpenClicked)
+                    .build();
+            message.setIcon(icon).addAction(open);
         }
+        return message.build();
+    }
 
-        ItemList list = new ItemList.Builder().addItem(item.build()).build();
-
-        return new GridTemplate.Builder()
-                .setTitle(getCarContext().getString(R.string.app_name))
-                .setHeaderAction(Action.APP_ICON)
-                .setItemSize(GridTemplate.ITEM_SIZE_LARGE)
-                .setItemImageShape(GridTemplate.ITEM_IMAGE_SHAPE_CIRCLE)
-                .setSingleList(list)
-                .build();
+    private CarColor buttonColor() {
+        switch (state) {
+            case SUCCESS:
+                return CarColor.GREEN;
+            case ERROR:
+                return CarColor.RED;
+            default:
+                return CarColor.BLUE;
+        }
     }
 
     private String currentStatusLine() {
         if (statusLine != null) {
             return statusLine;
         }
-        return getCarContext().getString(R.string.status_idle);
+        return getCarContext().getString(state == GateState.LOADING
+                ? R.string.status_loading
+                : R.string.status_idle);
     }
 
     private void onOpenClicked() {

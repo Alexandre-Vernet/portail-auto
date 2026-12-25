@@ -51,9 +51,13 @@ Voir `README.md` pour la feuille de route et l'état d'avancement.
     au build via `BuildConfig`.
 - **Android Auto en Java**, pas Kotlin (préférence utilisateur), avec Gradle
   en Groovy DSL (`build.gradle`, pas `.kts`) pour rester cohérent.
-- **Catégorie Car App Library : IOT** (`androidx.car.app.category.IOT`,
-  `GridTemplate`) — catégorie dédiée au contrôle d'équipements connectés
-  (portails, portes), introduite pour ce cas d'usage précis.
+- **Catégorie Car App Library : IOT** (`androidx.car.app.category.IOT`) —
+  catégorie dédiée au contrôle d'équipements connectés (portails, portes),
+  introduite pour ce cas d'usage précis.
+- **Écran voiture en `MessageTemplate`** (préféré à `GridTemplate` et
+  `PaneTemplate`, comparés dans le DHU). La doc IOT recommande plutôt
+  `GridTemplate` : si une vraie unité centrale refuse le `MessageTemplate`
+  (écran d'erreur générique), revenir à la grille (commit `8100971`).
 - **Car App Library 1.8.0**, avec `androidx.car.app.minCarApiLevel` = 6 déclaré
   dans `<application>` (PAS dans `<service>`, sinon `getAppInfo onFailure` et
   écran d'erreur générique côté voiture) et `<uses name="template" />` dans
