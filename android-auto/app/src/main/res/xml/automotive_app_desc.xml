@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Déclare la capacité "template" (obligatoire pour toute app Car App Library).
+     La catégorie IOT, elle, se déclare dans l'intent-filter du CarAppService
+     (voir AndroidManifest.xml), pas ici. -->
+<automotiveApp>
+    <uses name="template" />
+</automotiveApp>

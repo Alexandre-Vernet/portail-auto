@@ -80,7 +80,80 @@ l'appel final. On documentera ce flux ici.
 > que les éléments **anonymisés** (structure, noms d'en-têtes, format), jamais
 > les tokens réels.
 
-- (vide pour l'instant)
+- **Interception HTTP Toolkit + ADB OK** (téléphone détecté, CA installé), mais
+  l'app « My Intratone » affiche « erreur réseau, vous n'avez pas accès à
+  internet » dès que le proxy est actif, et fonctionne normalement sans.
+  → Symptôme typique d'un refus du certificat du proxy (CA « user » non
+  approuvé par l'app, ou pinning). **On passe au plan B (apk-mitm).**
+- App identifiée : paquet `com.cogelec.notificationpush` (Cogelec = éditeur
+  d'Intratone), v4.8.0, targetSdk 36, téléphone sous Android 16. APK **split**
+  (base + `config.arm64_v8a`, `config.en`, `config.fr`, `config.xxhdpi`).
+- APK récupérés via `adb pull` dans `captures/apk-original/` (ignoré par git).
+- Prérequis plan B : Node OK (v24) ; Java manquant → installé
+  (`winget install EclipseAdoptium.Temurin.21.JDK`).
+- Repatch : les 5 APK zippés en `.apks`, puis
+  `npx apk-mitm captures/apk-bundle/intratone.apks`. Résultat : network security
+  config remplacée, pinning désactivé (patch `HostnameVerifier#verify`), tous
+  les APK re-signés avec la clé debug. Attention : apk-mitm écrit ses `logs/`
+  dans le dossier courant (à supprimer, non ignoré par git).
+- Installation : app officielle désinstallée (perte de session → re-login),
+  puis `adb install-multiple` des 5 APK patchés (`captures/apk-patched/`).
+  Install OK.
+- Capture réussie : URL, JWT, body (`phonenumber`, `access_id`) récupérés sur
+  `POST /api/access/open/clemobil` (host `sip.intratone.info`). Rejouée avec
+  succès (portail ouvert). Endpoint confirmé par le code décodé :
+  `AccessApiService.openApnAccessOnAPI`, `@FormUrlEncoded @POST
+  "api/access/open/clemobil"`, champs `phonenumber` / `access_id`.
+  **`phonenumber` = numéro de téléphone DU PORTAIL**, à ne pas confondre avec
+  le champ `tel` de `api/auth/device` (numéro PERSONNEL de l'utilisateur).
+
+## Renouvellement du JWT
+
+Le JWT capturé est à durée de vie courte (~qq jours). `/api/access/refresh`
+n'a **rien à voir avec l'auth** : c'est `AccessApiService.refreshFavoriteOnAPI`,
+qui prend une liste d'IDs de favoris et répond `FLATS_LIST_EMPTY` si on envoie
+une liste vide — d'où la confusion avec une erreur de token.
+
+Le vrai mécanisme trouvé en décompilant `base.apk` (apktool) :
+
+- **Intercepteur réseau** (`fc/a` / `la/a` dans le code obfusqué) : lit le JWT
+  stocké en local (`SharedPreferences`, clé `jwt`) et l'ajoute en
+  `Authorization: Bearer <jwt>` sur **toutes** les requêtes. Il ne le
+  renouvelle jamais lui-même.
+- **Renouvellement réel** : `AuthApi.authDevice`,
+  `@FormUrlEncoded @POST "api/auth/device"` (donc
+  `https://sip.intratone.info/api/auth/device`), appelé au lancement de l'app.
+  Corps envoyé (`AuthParams.toHashMap()`) :
+  - `app_id` = `app_apisip_android` (constante, identique pour tous les
+    utilisateurs de l'app — trouvée en dur dans le code)
+  - `app_token` = secret applicatif constant trouvé en dur dans le code
+    (**sensible, ne JAMAIS committer** — à stocker dans un `.env` ignoré par
+    git ; voir chat pour la valeur réelle)
+  - `tel` = numéro de téléphone PERSONNEL de l'utilisateur (≠ `phonenumber`
+    de l'appel d'ouverture, qui est celui du portail)
+  - `device_id` = `Settings.Secure.ANDROID_ID` du téléphone (stable sauf reset
+    usine)
+  - `appversion` = version de l'app (ex. `4.8.0`)
+  - Réponse (si `error: 0`) : objet avec, entre autres, `jwt`, `expire_at`,
+    `expire_gmt_at`. Si le couple `tel`/`device_id` n'est pas reconnu :
+    `code: "DEVICE_INVALID"`.
+- Le JWT neuf renvoyé par `api/auth/device` est ensuite stocké en local et
+  réutilisé par l'intercepteur pour tous les appels suivants
+  (`/api/access`, `/api/access/open/clemobil`, etc.).
+
+**Pour notre backend** : reproduire l'appel `POST /api/auth/device` avec les
+5 champs ci-dessus permet d'obtenir un JWT frais sans réinstaller/relancer
+l'app.
+
+**✅ Validé en conditions réelles** : les 2 appels ont été rejoués en dehors de
+l'app (hors ADB/HTTP Toolkit) :
+1. `POST /api/auth/device` → renvoie un JWT frais.
+2. `POST /api/access/open/clemobil` avec ce JWT en `Authorization: Bearer` →
+   ouvre le portail.
+
+Le flux complet (auth + ouverture) est donc reproductible sans l'app
+Intratone. C'est la base du futur `backend/` (`POST /open` qui enchaîne ces
+deux appels, avec cache du JWT jusqu'à `expire_at`).
 
 ### Résultat attendu à remplir
 

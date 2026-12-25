@@ -28,14 +28,39 @@ Voir `README.md` pour la feuille de route et l'état d'avancement.
 
 - `README.md` — présentation, architecture, feuille de route.
 - `docs/` — notes de reverse engineering, étape par étape.
-  - `01-capture.md` — mise en place de l'interception HTTPS.
+  - `01-capture.md` — mise en place de l'interception HTTPS, flux
+    auth/ouverture complet.
+  - `02-android-auto.md` — app Android Auto : structure, config, build.
 - `captures/` — captures brutes (ignoré par git, peut contenir des secrets).
-- `backend/` — (à venir) serveur `POST /open`.
-- `android-auto/` — (à venir) app Car App Library.
+- `android-auto/` — app Car App Library (Java). Secrets dans
+  `local.properties` (ignoré par git) ; voir `local.properties.example`.
+  `scripts/start-dhu.ps1` lance le simulateur d'écran de voiture.
 
 ## Décisions techniques
 
-- (à compléter au fil de l'eau)
+- **Pas de backend.** L'app Android Auto appelle directement l'API Intratone
+  (`sip.intratone.info`) au lieu de passer par un serveur intermédiaire.
+  - Pourquoi : l'argument habituel « pas de secret dans l'app » ne s'applique
+    pas — cette app n'est jamais publiée, installée par sideload sur un seul
+    téléphone personnel. Un backend n'aurait apporté qu'une indirection sans
+    bénéfice ici (changer l'API sans réinstaller l'app, ouvrir depuis d'autres
+    clients) : non nécessaire pour un usage mono-utilisateur.
+  - Conséquence : les secrets (`app_token`, `tel` = numéro personnel,
+    `device_id`, `gatePhone` = numéro du portail, `access_id`)
+    vivent dans `android-auto/local.properties` (jamais committé), injectés
+    au build via `BuildConfig`.
+- **Android Auto en Java**, pas Kotlin (préférence utilisateur), avec Gradle
+  en Groovy DSL (`build.gradle`, pas `.kts`) pour rester cohérent.
+- **Catégorie Car App Library : IOT** (`androidx.car.app.category.IOT`,
+  `GridTemplate`) — catégorie dédiée au contrôle d'équipements connectés
+  (portails, portes), introduite pour ce cas d'usage précis.
+- **Car App Library 1.8.0**, avec `androidx.car.app.minCarApiLevel` = 6 déclaré
+  dans `<application>` (PAS dans `<service>`, sinon `getAppInfo onFailure` et
+  écran d'erreur générique côté voiture) et `<uses name="template" />` dans
+  `automotive_app_desc.xml`. Voir `docs/02-android-auto.md` → Pièges rencontrés.
+- **Pas d'OkHttp/Retrofit/Gson** : les deux appels HTTP sont assez simples
+  pour `java.net.HttpURLConnection` + `org.json` (déjà dans le SDK Android),
+  évite une dépendance de plus pour un besoin minime.
 
 ## Attribution git
 

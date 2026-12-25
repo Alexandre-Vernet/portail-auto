@@ -1,0 +1,62 @@
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+}
+
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+def portailProp = { String name ->
+    def value = localProps.getProperty(name)
+    if (value == null || value.isEmpty() || value == "REDACTED") {
+        return "MISSING_" + name
+    }
+    return value
+}
+
+android {
+    namespace "com.avernet.portailauto"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.avernet.portailauto"
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+
+        buildConfigField "String", "PORTAIL_APP_TOKEN", "\"${portailProp('portail.appToken')}\""
+        buildConfigField "String", "PORTAIL_TEL", "\"${portailProp('portail.tel')}\""
+        buildConfigField "String", "PORTAIL_DEVICE_ID", "\"${portailProp('portail.deviceId')}\""
+        buildConfigField "String", "PORTAIL_GATE_PHONE", "\"${portailProp('portail.gatePhone')}\""
+        buildConfigField "String", "PORTAIL_ACCESS_ID", "\"${portailProp('portail.accessId')}\""
+        buildConfigField "String", "PORTAIL_APP_VERSION", "\"4.8.0\""
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:1.7.0"
+    implementation "androidx.core:core:1.15.0"
+    implementation "com.google.android.material:material:1.12.0"
+    implementation "androidx.car.app:app:1.8.0"
+    implementation "androidx.car.app:app-projected:1.8.0"
+}

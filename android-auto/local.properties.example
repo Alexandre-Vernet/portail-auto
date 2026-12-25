@@ -1,0 +1,22 @@
+# Copier ces lignes dans "local.properties" (ignoré par git) et remplir les
+# valeurs réelles. Voir docs/01-capture.md pour l'origine de chaque champ.
+#
+# sdk.dir est ajouté automatiquement par Android Studio : ne pas le dupliquer.
+
+# Secret applicatif Intratone (trouvé en dur dans l'APK officiel, cf. docs/01-capture.md)
+portail.appToken=REDACTED
+
+# VOTRE numéro de téléphone personnel, tel qu'enregistré dans l'app Intratone.
+# Utilisé uniquement pour l'authentification (route /api/auth/device, champ "tel").
+portail.tel=REDACTED
+
+# ANDROID_ID du téléphone d'origine (celui sur lequel l'app Intratone est enregistrée)
+# Récupérable via: adb shell settings get secure android_id
+portail.deviceId=REDACTED
+
+# Numéro de téléphone DU PORTAIL (différent de portail.tel !).
+# Utilisé uniquement pour l'ouverture (route /api/access/open/clemobil, champ "phonenumber").
+portail.gatePhone=REDACTED
+
+# Identifiant de l'accès (portail) à ouvrir (champ "access_id" de la même route)
+portail.accessId=REDACTED

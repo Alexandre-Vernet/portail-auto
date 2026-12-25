@@ -21,3 +21,12 @@ Thumbs.db
 
 # Node (backend à venir)
 node_modules/
+
+# Android / Gradle (android-auto/)
+android-auto/local.properties
+android-auto/.gradle/
+android-auto/build/
+android-auto/app/build/
+android-auto/.cxx/
+android-auto/captures/
+*.iml
