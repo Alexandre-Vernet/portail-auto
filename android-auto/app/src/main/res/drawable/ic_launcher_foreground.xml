@@ -1,27 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Glyphe simple : un portail à deux battants, dans la zone sûre (66dp) de
-     l'icône adaptative (viewport 108dp). -->
+<!-- Même portail que ic_state_idle, dans la zone sûre de l'icône adaptative
+     (viewport 108dp, zone sûre = cercle central de 66dp). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Piliers -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M28,30 h6 v48 h-6 z" />
+        android:pathData="M26,28 h56 v7 h-56 z M26,28 h7 v54 h-7 z M75,28 h7 v54 h-7 z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M74,30 h6 v48 h-6 z" />
-    <!-- Barre haute reliant les piliers -->
+        android:fillType="evenOdd"
+        android:pathData="M37,40 h15 v36 h-15 z M41,44 h3 v28 h-3 z M46,44 h3 v28 h-3 z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M28,30 h52 v6 h-52 z" />
-    <!-- Deux battants à claire-voie -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M36,40 h14 v34 h-14 z M40,44 h2 v26 h-2 z M45,44 h2 v26 h-2 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M58,40 h14 v34 h-14 z M62,44 h2 v26 h-2 z M67,44 h2 v26 h-2 z" />
+        android:fillType="evenOdd"
+        android:pathData="M56,40 h15 v36 h-15 z M60,44 h3 v28 h-3 z M65,44 h3 v28 h-3 z" />
 </vector>

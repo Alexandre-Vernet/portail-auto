@@ -24,15 +24,39 @@ android-auto/
       java/com/avernet/portailauto/
         IntratoneClient.java    — les 2 appels HTTP (auth + ouverture), cache JWT
         ClientFactory.java      — singleton partagé téléphone/voiture
-        MainActivity.java       — écran téléphone minimal (bouton + statut)
+        GateState.java          — états du bouton (IDLE/LOADING/SUCCESS/ERROR), partagés
+        MainActivity.java       — écran téléphone (grand bouton rond + ligne d'état)
         car/
           PortailCarAppService.java  — point d'entrée Android Auto
           PortailSession.java
-          PortailScreen.java         — écran voiture (GridTemplate, 1 bouton)
+          PortailScreen.java         — écran voiture (GridTemplate, 1 grand bouton)
       res/
         xml/automotive_app_desc.xml  — déclare la capacité Car App "template"
-        values/, drawable/, layout/, mipmap-anydpi-v26/
+        drawable/ic_state_*.xml      — icônes du bouton (repos / succès / échec)
+        layout/activity_main.xml     — layout de l'écran TÉLÉPHONE uniquement
+        values/, mipmap-anydpi-v26/
 ```
+
+## Interface
+
+- **Écran voiture : pas de XML.** C'est Android Auto qui dessine l'écran ; l'app
+  décrit un *template* en Java (`PortailScreen.buildTemplate()`) : un
+  `GridTemplate` à un élément, taille `ITEM_SIZE_LARGE`, image
+  `IMAGE_TYPE_LARGE` en forme de cercle, titre + ligne d'état. On ne contrôle
+  ni la disposition, ni les polices, ni le fond.
+- **Écran téléphone** : vraies vues Android (`activity_main.xml`).
+- **États** (`GateState`), identiques des deux côtés : bleu au repos, spinner
+  pendant l'appel, vert + coche après l'ouverture, rouge + « ! » après un
+  échec ; retour au repos après 5 s. Les icônes sont des vecteurs aux couleurs
+  en dur (l'hôte Android Auto les charge hors du thème de l'app).
+- **Templates disponibles** (Car App Library 1.8.0, `androidx.car.app.model`) :
+  `GridTemplate`, `ListTemplate`, `PaneTemplate`, `MessageTemplate`,
+  `LongMessageTemplate`, `TabTemplate`, `SectionedItemTemplate`,
+  `SearchTemplate`, `SignInTemplate` ; plus navigation/cartes, appels et
+  média. Pour la catégorie IOT, la doc officielle recommande `GridTemplate`
+  sans lister les autres templates autorisés : à tester dans le DHU avant
+  d'en adopter un autre (l'hôte rejette un template interdit par l'écran
+  d'erreur générique).
 
 ## Configuration (secrets)
 
@@ -97,8 +121,9 @@ a rencontré une erreur inattendue » dans Android Auto :
    l'hôte, sans aucune exception visible dans l'app. Bon endroit :
    `<application>`.
 3. **Référence de thème `?attr/colorControlNormal` dans l'icône
-   (`ic_gate.xml`)** : non résolue par l'hôte, qui charge l'icône hors du thème
-   de l'app. Remplacée par une couleur fixe + `CarIcon.setTint(CarColor.DEFAULT)`.
+   (ancienne `ic_gate.xml`, remplacée depuis par `ic_state_*.xml`)** : non
+   résolue par l'hôte, qui charge l'icône hors du thème de l'app. Les icônes
+   utilisent maintenant des couleurs fixes.
    (Corrigé de façon préventive pendant le diagnostic ; l'échec réel venait
    du point 2.)
 

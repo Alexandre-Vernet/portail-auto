@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="portail_primary">#1565C0</color>
+    <color name="portail_success">#2E7D32</color>
+    <color name="portail_error">#C62828</color>
 </resources>

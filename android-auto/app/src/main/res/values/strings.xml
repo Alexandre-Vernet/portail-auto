@@ -4,9 +4,14 @@
 
     <string name="open_button_idle">Ouvrir le portail</string>
     <string name="open_button_loading">Ouverture…</string>
+    <string name="open_button_description">Ouvrir le portail</string>
 
-    <string name="status_idle">Prêt</string>
-    <string name="status_loading">Ouverture du portail en cours…</string>
-    <string name="status_success">Portail ouvert</string>
-    <string name="status_error">Échec : %1$s</string>
+    <!-- Ligne d'état sous le bouton (voiture et téléphone) -->
+    <string name="status_idle">Appuyez pour ouvrir</string>
+    <string name="status_loading">Ouverture en cours…</string>
+    <string name="status_success">Portail ouvert · %1$s</string>
+    <string name="status_error">Échec · appuyez pour réessayer</string>
+
+    <!-- Détail de l'erreur (toast voiture, texte téléphone) -->
+    <string name="error_detail">Échec : %1$s</string>
 </resources>

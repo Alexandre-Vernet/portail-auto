@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bouton "Ouvrir le portail" au repos : pastille bleue + portail blanc.
+     Partagé entre l'écran voiture (GridItem) et l'écran téléphone.
+     Couleurs en dur : l'hôte Android Auto charge cette image hors du thème
+     de l'app (pas de ?attr/...). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#1565C0"
+        android:pathData="M54,0 A54,54 0 1,1 54,108 A54,54 0 1,1 54,0 Z" />
+    <!-- Linteau et piliers -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,28 h56 v7 h-56 z M26,28 h7 v54 h-7 z M75,28 h7 v54 h-7 z" />
+    <!-- Deux battants à claire-voie (les fentes sont des trous : evenOdd) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M37,40 h15 v36 h-15 z M41,44 h3 v28 h-3 z M46,44 h3 v28 h-3 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M56,40 h15 v36 h-15 z M60,44 h3 v28 h-3 z M65,44 h3 v28 h-3 z" />
+</vector>
