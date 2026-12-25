@@ -31,6 +31,8 @@ Voir `README.md` pour la feuille de route et l'état d'avancement.
   - `01-capture.md` — mise en place de l'interception HTTPS, flux
     auth/ouverture complet.
   - `02-android-auto.md` — app Android Auto : structure, config, build.
+  - `03-endpoints.md` — les 2 endpoints Intratone et comment retrouver chaque
+    valeur de `local.properties`.
 - `captures/` — captures brutes (ignoré par git, peut contenir des secrets).
 - `android-auto/` — app Car App Library (Java). Secrets dans
   `local.properties` (ignoré par git) ; voir `local.properties.example`.

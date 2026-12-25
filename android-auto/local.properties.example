@@ -1,22 +1,28 @@
 # Copier ces lignes dans "local.properties" (ignoré par git) et remplir les
-# valeurs réelles. Voir docs/01-capture.md pour l'origine de chaque champ.
+# valeurs réelles. Mode d'emploi complet pour retrouver chaque valeur :
+# docs/03-endpoints.md (section "Où trouver chaque valeur").
+#
+# En bref : lancer l'interception HTTP Toolkit, arrêter de force puis relancer
+# l'app Intratone, et lire le "Request body" de deux requêtes :
+#   - POST .../api/auth/device            -> app_token, tel, device_id
+#   - POST .../api/access/open/clemobil   -> phonenumber, access_id
 #
 # sdk.dir est ajouté automatiquement par Android Studio : ne pas le dupliquer.
 
-# Secret applicatif Intratone (trouvé en dur dans l'APK officiel, cf. docs/01-capture.md)
+# Champ "app_token" de /api/auth/device (secret applicatif Intratone)
 portail.appToken=REDACTED
 
-# VOTRE numéro de téléphone personnel, tel qu'enregistré dans l'app Intratone.
-# Utilisé uniquement pour l'authentification (route /api/auth/device, champ "tel").
+# Champ "tel" de /api/auth/device : VOTRE numéro de téléphone personnel,
+# recopié tel que l'app l'envoie.
 portail.tel=REDACTED
 
-# ANDROID_ID du téléphone d'origine (celui sur lequel l'app Intratone est enregistrée)
-# Récupérable via: adb shell settings get secure android_id
+# Champ "device_id" de /api/auth/device : prendre la valeur de la capture
+# (ne pas la remplacer par celle d'adb sans comparer, cf. docs/03-endpoints.md).
 portail.deviceId=REDACTED
 
-# Numéro de téléphone DU PORTAIL (différent de portail.tel !).
-# Utilisé uniquement pour l'ouverture (route /api/access/open/clemobil, champ "phonenumber").
+# Champ "phonenumber" de /api/access/open/clemobil : numéro de téléphone DU
+# PORTAIL (différent de portail.tel !).
 portail.gatePhone=REDACTED
 
-# Identifiant de l'accès (portail) à ouvrir (champ "access_id" de la même route)
+# Champ "access_id" de /api/access/open/clemobil : identifiant de l'accès à ouvrir.
 portail.accessId=REDACTED

@@ -127,8 +127,9 @@ Le vrai mécanisme trouvé en décompilant `base.apk` (apktool) :
   - `app_id` = `app_apisip_android` (constante, identique pour tous les
     utilisateurs de l'app — trouvée en dur dans le code)
   - `app_token` = secret applicatif constant trouvé en dur dans le code
-    (**sensible, ne JAMAIS committer** — à stocker dans un `.env` ignoré par
-    git ; voir chat pour la valeur réelle)
+    (**sensible, ne JAMAIS committer** — à stocker dans
+    `android-auto/local.properties`, ignoré par git ; se lit aussi dans la
+    capture de cet appel, voir `docs/03-endpoints.md`)
   - `tel` = numéro de téléphone PERSONNEL de l'utilisateur (≠ `phonenumber`
     de l'appel d'ouverture, qui est celui du portail)
   - `device_id` = `Settings.Secure.ANDROID_ID` du téléphone (stable sauf reset
@@ -141,9 +142,9 @@ Le vrai mécanisme trouvé en décompilant `base.apk` (apktool) :
   réutilisé par l'intercepteur pour tous les appels suivants
   (`/api/access`, `/api/access/open/clemobil`, etc.).
 
-**Pour notre backend** : reproduire l'appel `POST /api/auth/device` avec les
+**Pour notre app** : reproduire l'appel `POST /api/auth/device` avec les
 5 champs ci-dessus permet d'obtenir un JWT frais sans réinstaller/relancer
-l'app.
+l'app Intratone.
 
 **✅ Validé en conditions réelles** : les 2 appels ont été rejoués en dehors de
 l'app (hors ADB/HTTP Toolkit) :
@@ -152,17 +153,6 @@ l'app (hors ADB/HTTP Toolkit) :
    ouvre le portail.
 
 Le flux complet (auth + ouverture) est donc reproductible sans l'app
-Intratone. C'est la base du futur `backend/` (`POST /open` qui enchaîne ces
-deux appels, avec cache du JWT jusqu'à `expire_at`).
-
-### Résultat attendu à remplir
-
-```
-POST https://<domaine-intratone>/<chemin>
-Headers:
-  Authorization: Bearer <REDACTED>
-  Content-Type: application/json
-Body:
-  { ... }
-Réponse: 200, { ... }
-```
+Intratone. C'est ce qu'implémente `android-auto/` (`IntratoneClient.java`),
+avec cache du JWT jusqu'à `expire_at`. Référence des deux endpoints et mode
+d'emploi pour retrouver chaque valeur : `docs/03-endpoints.md`.
