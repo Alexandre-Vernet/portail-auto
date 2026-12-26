@@ -32,10 +32,11 @@ Voir `README.md` pour la feuille de route et l'état d'avancement.
     auth/ouverture complet.
   - `02-android-auto.md` — app Android Auto : structure, config, build.
   - `03-endpoints.md` — les 2 endpoints Intratone et comment retrouver chaque
-    valeur de `local.properties`.
+    valeur à saisir dans l'écran « Réglages » de l'app.
 - `captures/` — captures brutes (ignoré par git, peut contenir des secrets).
-- `android-auto/` — app Car App Library (Java). Secrets dans
-  `local.properties` (ignoré par git) ; voir `local.properties.example`.
+- `android-auto/` — app Car App Library (Java). Secrets saisis dans l'app
+  (écran « Réglages ») ; `local.properties` (ignoré par git) ne garde que
+  `sdk.dir` et la signature release, voir `local.properties.example`.
   `scripts/start-dhu.ps1` lance le simulateur d'écran de voiture.
 
 ## Décisions techniques
@@ -49,8 +50,30 @@ Voir `README.md` pour la feuille de route et l'état d'avancement.
     clients) : non nécessaire pour un usage mono-utilisateur.
   - Conséquence : les secrets (`app_token`, `tel` = numéro personnel,
     `device_id`, `gatePhone` = numéro du portail, `access_id`)
-    vivent dans `android-auto/local.properties` (jamais committé), injectés
-    au build via `BuildConfig`.
+    se **saisissent dans l'app** (écran « Réglages », `AppConfig` /
+    `SettingsActivity`) et restent dans ses préférences privées. Ils ne sont
+    **plus** dans `local.properties` ni dans `BuildConfig` : l'app est
+    désormais envoyée à Google Play (voir ci-dessous), le bundle ne doit donc
+    contenir aucune donnée personnelle (vérifié : 0 occurrence).
+    `local.properties` ne garde que `sdk.dir` et les clés `release.*`
+    (signature du bundle).
+- **Distribution : Google Play, test fermé** (compte développeur de
+  l'utilisateur) — **validé en voiture le 26/12/2026**. Pour livrer une nouvelle
+  version : incrémenter `versionCode`, `.\gradlew.bat bundleRelease`, envoyer
+  l'`.aab` dans la Play Console ; garder `targetSdk` au niveau exigé par Google.
+  Pourquoi : en vraie voiture, le validateur d'Android Auto
+  (`CAR.VALIDATOR: Package DENIED; failed all other checks`) écarte une app
+  Car App Library de catégorie IOT installée hors Play Store, même avec
+  « Sources inconnues » ; le DHU, lui, ne le reproduit pas. Détails et
+  tentative d'installateur `com.android.vending` sans effet : `docs/02-android-auto.md`.
+  Repli prévu si Google Play pose problème : app « média » (plus permissif
+  avec les sources inconnues), au prix d'une autre interface voiture.
+  **Risque assumé** : l'app imite l'app officielle (`app_id`, `app_token`) vis-à-vis
+  de l'API Intratone ; Google pourrait y voir une usurpation / API tierce non
+  autorisée.
+- **Ne jamais installer l'app Intratone du Play Store** : elle invalide
+  l'enregistrement de l'appareil (`API_AUTHFAILED`). On garde la version
+  patchée (`apk-mitm`), voir `docs/03-endpoints.md`.
 - **Android Auto en Java**, pas Kotlin (préférence utilisateur), avec Gradle
   en Groovy DSL (`build.gradle`, pas `.kts`) pour rester cohérent.
 - **Catégorie Car App Library : IOT** (`androidx.car.app.category.IOT`) —

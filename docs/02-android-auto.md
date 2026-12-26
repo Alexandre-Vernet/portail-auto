@@ -16,14 +16,16 @@ l'API Intratone. Elle reproduit les deux appels validés à l'étape 3
 android-auto/
   settings.gradle, build.gradle, gradle.properties   — config Gradle (racine)
   gradlew, gradlew.bat, gradle/wrapper/              — wrapper Gradle 8.9
-  local.properties.example                            — modèle de config (secrets)
+  local.properties.example                            — modèle (sdk.dir + signature release)
   app/
-    build.gradle                                      — module app, lit local.properties
+    build.gradle                                      — module app, lit la signature release
     src/main/
       AndroidManifest.xml
       java/com/avernet/portailauto/
         IntratoneClient.java    — les 2 appels HTTP (auth + ouverture), cache JWT
-        ClientFactory.java      — singleton partagé téléphone/voiture
+        ClientFactory.java      — singleton partagé téléphone/voiture (reconstruit si les Réglages changent)
+        AppConfig.java          — les 5 valeurs personnelles (préférences privées)
+        SettingsActivity.java   — écran « Réglages » (saisie + import presse-papiers)
         GateState.java          — états du bouton (IDLE/LOADING/SUCCESS/ERROR), partagés
         MainActivity.java       — écran téléphone (grand bouton rond + ligne d'état)
         car/
@@ -67,21 +69,29 @@ android-auto/
 
 ## Configuration (secrets)
 
-1. Copier `android-auto/local.properties.example` en
-   `android-auto/local.properties` (déjà ignoré par git).
-2. Remplir les 5 valeurs : `portail.appToken`, `portail.tel`,
-   `portail.deviceId`, `portail.gatePhone`, `portail.accessId` — origine de
-   chacune détaillée dans `docs/01-capture.md`.
-   **Attention, deux numéros de téléphone distincts** :
-   - `portail.tel` = le numéro PERSONNEL de l'utilisateur, envoyé uniquement
-     à `/api/auth/device` (champ `tel`).
-   - `portail.gatePhone` = le numéro DU PORTAIL, envoyé uniquement à
-     `/api/access/open/clemobil` (champ `phonenumber`).
-3. Android Studio ajoutera automatiquement `sdk.dir` au même fichier à la
-   première synchronisation.
+Depuis le passage à Google Play, les 5 valeurs personnelles ne sont **plus
+compilées** : elles se saisissent dans l'app, écran **« Réglages »**
+(`SettingsActivity`, ouvert automatiquement au premier lancement, ou via le
+bouton « Réglages » de l'écran principal). Elles sont stockées dans les
+préférences privées de l'app (`AppConfig`), pas sauvegardées (`allowBackup=false`).
 
-Ces valeurs sont injectées dans `BuildConfig` au build (`app/build.gradle`),
-jamais écrites en dur dans le code versionné.
+Valeurs : `portail.appToken`, `portail.tel`, `portail.deviceId`,
+`portail.gatePhone`, `portail.accessId` — origine de chacune dans
+`docs/03-endpoints.md`.
+**Attention, deux numéros de téléphone distincts** :
+- `portail.tel` = le numéro PERSONNEL de l'utilisateur, envoyé uniquement
+  à `/api/auth/device` (champ `tel`).
+- `portail.gatePhone` = le numéro DU PORTAIL, envoyé uniquement à
+  `/api/access/open/clemobil` (champ `phonenumber`).
+
+Pour éviter de retaper des valeurs longues : copier les 5 lignes
+`portail.xxx=valeur` dans le presse-papiers du téléphone, puis « Coller depuis
+le presse-papiers » dans Réglages, vérifier, « Enregistrer ». Si une valeur
+manque, l'ouverture échoue avec « Réglages incomplets ».
+
+Vérification faite après le changement : le `.aab` de release et l'APK debug ne
+contiennent **aucune** des 5 valeurs (recherche binaire après extraction).
+`local.properties` ne contient plus que `sdk.dir` et les clés `release.*`.
 
 ## Logique HTTP (`IntratoneClient`)
 
@@ -137,6 +147,46 @@ a rencontré une erreur inattendue » dans Android Auto :
 Autre piège évité : un gabarit en état « chargement » (`GridItem`,
 `MessageTemplate`, `Pane`) ne doit porter ni image/icône ni action, sinon la bibliothèque lève une exception au premier appui.
 
+4. **`CertPathValidatorException: Trust anchor for certification path not
+   found`** à l'ouverture, alors que le même appel marche dans Postman :
+   l'interception **HTTP Toolkit est restée active** sur le téléphone (VPN
+   `tech.httptoolkit.android.v1` + proxy du PC). Le proxy re-signe le HTTPS avec
+   son propre CA, que l'app Intratone patchée accepte (apk-mitm) mais pas notre
+   app. Vérifier : `adb shell "ip -o link | grep tun0"` (une ligne = VPN actif)
+   ou `adb shell dumpsys connectivity | Select-String httptoolkit`. Solution :
+   arrêter l'interception (app HTTP Toolkit du téléphone → Stop).
+
+5. **L'app n'apparaît pas dans la vraie voiture (ni dans « Personnaliser le
+   lanceur »), alors qu'elle s'affiche dans le DHU** (26/12/2026, Seat Leon
+   2017, USB, Android Auto 18.2). Les logs de la session voiture donnent :
+   `W/CAR.VALIDATOR: Package DENIED; failed all other checks
+   [com.avernet.portailauto]`. C'est le **validateur d'Android Auto côté
+   téléphone** qui écarte l'app : le DHU (mode développeur) ne l'applique pas.
+   - Ce n'est **pas** un défaut de manifeste : l'app déclare bien `template`
+     (une app qui ne le déclare pas reçoit `Uses for TEMPLATE not defined`,
+     message différent) ; elle échoue aux contrôles d'**origine**.
+   - Ce n'est **pas** la voiture : le validateur tourne sur le téléphone. Les
+     `package not found [de.vw.…, com.vw.…]` de la même session sont normaux
+     (paquets VW absents du téléphone).
+   - « Sources inconnues » (options développeur d'Android Auto) ne suffit pas
+     pour une app Car App Library de catégorie **IOT** (retour de
+     développeurs, forum openHAB, fév. 2026 ; non confirmé par la doc Google).
+   - **Essayé sans effet** : réinstaller avec
+     `adb install -r -i com.android.vending` (`installerPackageName` =
+     `com.android.vending`, mais `initiatingPackageName` reste
+     `com.android.shell`).
+   - **RÉSOLU (26/12/2026)** : diffusion via **Google Play (test fermé)**.
+     Installée depuis le Play Store (`installerPackageName` et
+     `initiatingPackageName` = `com.android.vending`), l'app **apparaît dans la
+     voiture** (Seat Leon 2017, USB) et fonctionne. La déclaration du facteur de
+     forme « Android Auto » dans la Play Console n'a **pas** été nécessaire pour
+     ce test. Voir « Google Play » plus bas.
+   - Pour refaire le diagnostic sans portable : `adb logcat -G 32M` +
+     `adb shell setprop log.tag.CarApp DEBUG` avant de brancher la voiture ;
+     sans redémarrer le téléphone, au retour `adb logcat -d -v time >
+     captures\logs-voiture\car-session.log` puis chercher `CAR.VALIDATOR`
+     et `Car connection state changed`.
+
 ### Méthode de diagnostic
 
 L'hôte n'affiche qu'un écran d'erreur générique et le tampon `crash` reste
@@ -174,17 +224,22 @@ Simule l'écran de la voiture sur le PC, via le téléphone branché en USB.
      (une notification apparaît).
   3. Sur le PC : `android-auto\scripts\start-dhu.ps1` (fait
      `adb forward tcp:5277 tcp:5277` puis lance le DHU).
+- **Si le script reste sur « waiting for phone… »** : le serveur d'unité
+  centrale n'est pas démarré sur le téléphone (étape 2 oubliée, ou arrêté). Test :
+  `adb shell "netstat -ltn | grep 5277"` doit renvoyer une ligne `LISTEN`.
 - **Logs** pour comprendre un échec : `adb logcat | Select-String
   "CarApp|gearhead|portailauto"`.
 
 ## Prérequis pour compiler
 
 - **Android Studio** installé (SDK Android dans
-  `%LOCALAPPDATA%\Android\Sdk`, platform 35).
+  `%LOCALAPPDATA%\Android\Sdk`, platform 36 : `compileSdk` et `targetSdk` = 36,
+  exigé par Google Play ; Gradle télécharge la plateforme manquante tout seul
+  si les licences sont acceptées).
 - JDK 17+ (Java 21 Temurin installé) ; AGP 8.7.3, Gradle 8.9 (wrapper).
-- Remplir `local.properties` (voir ci-dessus) avant de lancer un build, sinon
-  les champs `BuildConfig` contiendront `MISSING_<nom_du_champ>` et les
-  appels échoueront proprement (erreur visible, pas de secret vide envoyé).
+- Aucun secret n'est nécessaire pour compiler (ils se saisissent dans l'app).
+  `local.properties` n'a besoin que de `sdk.dir` et, pour un bundle signé, des
+  4 clés `release.*`.
 
 Compiler et installer en ligne de commande (PowerShell, depuis `android-auto/`) :
 
@@ -193,8 +248,47 @@ Compiler et installer en ligne de commande (PowerShell, depuis `android-auto/`) 
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
-L'APK produit contient les secrets en clair (`BuildConfig`) : ne pas le
-partager (`*.apk` est ignoré par git).
+Au premier lancement, l'écran « Réglages » s'ouvre : saisir les 5 valeurs.
+
+## Google Play (test interne) — nécessaire pour la vraie voiture
+
+Pourquoi : voir « Pièges rencontrés » n°5 (`CAR.VALIDATOR … DENIED`).
+
+**Clé d'upload** (déjà créée, hors dépôt, `*.jks` est ignoré par git) :
+
+```powershell
+keytool -genkeypair -v -keystore $env:USERPROFILE\.android\portail-auto-upload.jks `
+  -storetype PKCS12 -alias portail-upload -keyalg RSA -keysize 2048 `
+  -validity 10000 -dname "CN=Portail Auto Upload"
+```
+
+puis `release.storeFile`, `release.storePassword`, `release.keyAlias`,
+`release.keyPassword` dans `android-auto/local.properties` (modèle :
+`local.properties.example`). **Sauvegarder le `.jks` et les mots de passe**
+(gestionnaire de mots de passe) ; si la clé est perdue, Google permet de la
+réinitialiser (Play App Signing), mais c'est une démarche en plus.
+
+**Bundle** : `.\gradlew.bat bundleRelease` →
+`app\build\outputs\bundle\release\app-release.aab` (signé avec la clé
+d'upload ; Google re-signe avec sa propre clé pour la diffusion).
+
+**À chaque nouvelle version envoyée** : incrémenter `versionCode` dans
+`app/build.gradle` (Google refuse deux fois le même). Actuellement : 2.
+
+**Niveau d'API cible** : la Play Console a exigé `targetSdk` 36 (message « Votre
+appli cible actuellement le niveau d'API 35… »). Passé à 36 le 26/12/2026
+(`compileSdk` 36 aussi) : le build fonctionne avec AGP 8.7.3 / Gradle 8.9, sans
+autre changement. Google relève cette exigence chaque année : prévoir de monter
+`targetSdk` à chaque nouveau niveau.
+
+**Contraintes à connaître** :
+- L'app installée depuis Google Play est signée par Google : elle ne peut pas
+  coexister avec l'APK debug (autre signature, même `applicationId`).
+  Désinstaller l'APK debug avant d'installer la version Play, puis ressaisir
+  les Réglages.
+- L'`ANDROID_ID` (donc `device_id` côté Intratone) dépend de la signature de
+  *l'app Intratone*, pas de la nôtre : changer de signature pour notre app ne
+  modifie pas le `device_id` à saisir.
 
 ## État
 
@@ -203,9 +297,16 @@ partager (`*.apk` est ignoré par git).
   téléphone : **fonctionne**.
 - [x] Écran voiture (via le Desktop Head Unit) : **fonctionne**, le bouton
   s'affiche et ouvre le portail.
-- [ ] Test dans la vraie voiture (le DHU simule l'écran, pas les spécificités
-  d'une unité centrale réelle ; le mode développeur d'Android Auto avec
-  « Sources inconnues » doit être actif sur le téléphone).
-- [ ] Une fois validé en voiture : désinstaller l'app Intratone patchée
-  (`apk-mitm`), réinstaller la version officielle du Play Store, et retirer
-  le certificat CA de HTTP Toolkit du téléphone.
+- [x] Test dans la vraie voiture (Seat Leon 2017, USB) : **fonctionne depuis
+  la version installée via Google Play** (test fermé, `versionCode` 2,
+  `targetSdk` 36). Avant : échec, l'app sideloadée était écartée par
+  `CAR.VALIDATOR` (« failed all other checks », voir « Pièges rencontrés »
+  n°5), même avec mode développeur + « Sources inconnues » ; le DHU ne
+  reproduit pas ce contrôle.
+- [x] Secrets sortis du build (saisie dans l'app) ; bundle `.aab` signé généré,
+  sans aucune donnée personnelle.
+- [x] Diffusion sur Google Play (test fermé), installation depuis le Play Store.
+- ~~Remplacer l'app Intratone patchée par celle du Play Store~~ : **abandonné**
+  (invalide l'enregistrement de l'appareil, voir `docs/03-endpoints.md`). On
+  peut en revanche retirer le certificat CA de HTTP Toolkit du téléphone quand
+  on n'intercepte plus.

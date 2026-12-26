@@ -128,7 +128,7 @@ Le vrai mécanisme trouvé en décompilant `base.apk` (apktool) :
     utilisateurs de l'app — trouvée en dur dans le code)
   - `app_token` = secret applicatif constant trouvé en dur dans le code
     (**sensible, ne JAMAIS committer** — à stocker dans
-    `android-auto/local.properties`, ignoré par git ; se lit aussi dans la
+    saisi dans l'écran « Réglages » de l'app, jamais committé ; se lit aussi dans la
     capture de cet appel, voir `docs/03-endpoints.md`)
   - `tel` = numéro de téléphone PERSONNEL de l'utilisateur (≠ `phonenumber`
     de l'appel d'ouverture, qui est celui du portail)
