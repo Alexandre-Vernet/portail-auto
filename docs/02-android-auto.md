@@ -290,6 +290,56 @@ autre changement. Google relève cette exigence chaque année : prévoir de mont
   *l'app Intratone*, pas de la nôtre : changer de signature pour notre app ne
   modifie pas le `device_id` à saisir.
 
+## Maintenance : garder l'app en test sur Google Play
+
+**Décision (26/12/2026)** : l'app reste sur une **piste de test** (jamais en
+production). Pourquoi : en production elle serait visible de tous alors
+qu'elle ne marche que pour son propriétaire (il faut ses valeurs Intratone) ; elle
+exigerait une fiche complète, une politique de confidentialité et une revue
+Android Auto ; et elle exposerait publiquement le risque déjà noté dans
+`CLAUDE.md` (l'app imite l'app officielle auprès d'une API privée).
+
+**Vérifié** : installée depuis la piste de test **fermée**, l'app apparaît et
+fonctionne dans la voiture (Seat Leon 2017, USB).
+
+**Non vérifié** (à confirmer dans la Play Console, pas de source officielle
+consultée) :
+- aucune expiration automatique d'une version active sur une piste de test
+  n'est connue ; surveiller quand même l'état de la version dans la console ;
+- le test **interne** (pas de revue de Google, version disponible en quelques
+  minutes, jusqu'à 100 testeurs) serait plus pratique que le test fermé pour les
+  mises à jour, mais **n'a pas été testé en voiture** : même origine « Play
+  Store », donc très probablement accepté. Pour l'essayer : envoyer le même
+  `.aab` dans les deux pistes, installer depuis l'interne, retester en voiture
+  (logs : chercher `CAR.VALIDATOR`, voir « Pièges rencontrés » n°5).
+
+**À surveiller régulièrement** :
+- **`targetSdk`** : Google relève chaque année le niveau exigé (la console
+  affiche un avertissement, ex. « doit cibler au minimum le niveau d'API 36 »).
+  Monter `compileSdk` / `targetSdk` dans `app/build.gradle`, incrémenter
+  `versionCode`, `bundleRelease`, renvoyer le `.aab`. Le passage 35 → 36 n'a
+  demandé aucun autre changement ; AGP 8.7.3 pourrait demander une mise à jour
+  pour un niveau plus récent.
+- **API Intratone** : si l'app Intratone officielle évolue (`appversion`,
+  `app_token`, format des réponses), notre app échouera à l'exécution sans
+  erreur de build. Diagnostic : tableau « Si ça ne marche plus » de
+  `docs/03-endpoints.md` (recapture avec l'app patchée si besoin).
+- **App Intratone patchée** : ne jamais installer celle du Play Store (invalide
+  l'enregistrement de l'appareil, `API_AUTHFAILED`). Garder
+  `captures/apk-patched/` : en cas de réinstallation, réutiliser ces fichiers et
+  ne pas relancer `apk-mitm` (le `device_id` dépend de la signature).
+- **Clé d'upload** : sauvegarder `%USERPROFILE%\.android\portail-auto-upload.jks`
+  et ses mots de passe (dans `android-auto/local.properties`, qui n'est pas
+  versionné) hors du PC. Perdue, elle se réinitialise via la Play Console
+  (Play App Signing), mais c'est une démarche en plus.
+- **Compte développeur** : l'accès à la Play Console conditionne les mises à
+  jour ; un blocage du compte par Google (le risque d'imitation de l'API
+  Intratone) toucherait aussi les autres apps du compte. Repli prévu : app
+  « média » (voir `CLAUDE.md`).
+- **Interception HTTP Toolkit** : arrêter le VPN HTTP Toolkit du téléphone
+  après chaque capture, sinon notre app échoue avec « Trust anchor for
+  certification path not found » (piège n°4).
+
 ## État
 
 - [x] Compilation OK.
