@@ -1,5 +1,6 @@
 package com.avernet.portailauto;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.os.Handler;
@@ -46,7 +47,18 @@ public final class MainActivity extends AppCompatActivity {
         defaultStatusColors = statusText.getTextColors();
 
         openButton.setOnClickListener(v -> onOpenClicked());
+        findViewById(R.id.settings_button).setOnClickListener(v -> openSettings());
         render(GateState.IDLE, null);
+
+        // Premier lancement : les valeurs personnelles ne sont pas dans le build,
+        // il faut les saisir une fois.
+        if (!AppConfig.isComplete(this)) {
+            openSettings();
+        }
+    }
+
+    private void openSettings() {
+        startActivity(new Intent(this, SettingsActivity.class));
     }
 
     @Override
@@ -59,10 +71,14 @@ public final class MainActivity extends AppCompatActivity {
         if (state == GateState.LOADING) {
             return;
         }
+        if (!AppConfig.isComplete(this)) {
+            openSettings();
+            return;
+        }
         handler.removeCallbacks(backToIdle);
         render(GateState.LOADING, null);
 
-        ClientFactory.get().openGate(new IntratoneClient.Callback<Void>() {
+        ClientFactory.get(this).openGate(new IntratoneClient.Callback<Void>() {
             @Override
             public void onSuccess(Void result) {
                 String time = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date());

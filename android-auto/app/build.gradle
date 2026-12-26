@@ -4,18 +4,19 @@ plugins {
     id("com.android.application")
 }
 
+// local.properties (ignoré par git) ne contient plus que sdk.dir et, pour
+// produire un bundle signé, les 4 clés release.* (voir
+// local.properties.example). Les valeurs personnelles Intratone ne sont PLUS
+// dans le build : elles se saisissent dans l'app (écran Réglages).
 def localProps = new Properties()
 def localPropsFile = rootProject.file("local.properties")
 if (localPropsFile.exists()) {
     localPropsFile.withInputStream { localProps.load(it) }
 }
 
-def portailProp = { String name ->
-    def value = localProps.getProperty(name)
-    if (value == null || value.isEmpty() || value == "REDACTED") {
-        return "MISSING_" + name
-    }
-    return value
+def hasReleaseSigning = ["release.storeFile", "release.storePassword",
+                         "release.keyAlias", "release.keyPassword"].every {
+    !(localProps.getProperty(it) ?: "").isEmpty()
 }
 
 android {
@@ -29,17 +30,26 @@ android {
         versionCode 1
         versionName "1.0"
 
-        buildConfigField "String", "PORTAIL_APP_TOKEN", "\"${portailProp('portail.appToken')}\""
-        buildConfigField "String", "PORTAIL_TEL", "\"${portailProp('portail.tel')}\""
-        buildConfigField "String", "PORTAIL_DEVICE_ID", "\"${portailProp('portail.deviceId')}\""
-        buildConfigField "String", "PORTAIL_GATE_PHONE", "\"${portailProp('portail.gatePhone')}\""
-        buildConfigField "String", "PORTAIL_ACCESS_ID", "\"${portailProp('portail.accessId')}\""
         buildConfigField "String", "PORTAIL_APP_VERSION", "\"4.8.0\""
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile rootProject.file(localProps.getProperty("release.storeFile"))
+                storePassword localProps.getProperty("release.storePassword")
+                keyAlias localProps.getProperty("release.keyAlias")
+                keyPassword localProps.getProperty("release.keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

@@ -33,6 +33,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Non exportée : seule l'app elle-même (bouton « Réglages ») l'ouvre -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title" />
+
         <service
             android:name=".car.PortailCarAppService"
             android:exported="true"

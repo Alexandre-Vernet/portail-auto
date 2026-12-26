@@ -70,4 +70,11 @@
         android:textAppearance="?attr/textAppearanceBodyLarge"
         tools:text="Appuyez pour ouvrir" />
 
+    <Button
+        android:id="@+id/settings_button"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_open" />
+
 </LinearLayout>

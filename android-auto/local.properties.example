@@ -1,28 +1,15 @@
-# Copier ces lignes dans "local.properties" (ignoré par git) et remplir les
-# valeurs réelles. Mode d'emploi complet pour retrouver chaque valeur :
-# docs/03-endpoints.md (section "Où trouver chaque valeur").
+# Modèle de "local.properties" (ignoré par git). Android Studio crée ce fichier
+# avec "sdk.dir" : ne l'écrasez pas, ajoutez-y seulement ce dont vous avez besoin.
 #
-# En bref : lancer l'interception HTTP Toolkit, arrêter de force puis relancer
-# l'app Intratone, et lire le "Request body" de deux requêtes :
-#   - POST .../api/auth/device            -> app_token, tel, device_id
-#   - POST .../api/access/open/clemobil   -> phonenumber, access_id
-#
-# sdk.dir est ajouté automatiquement par Android Studio : ne pas le dupliquer.
+# Les valeurs personnelles Intratone (app_token, tel, device_id, numéro du
+# portail, access_id) ne vont PLUS ici : elles se saisissent dans l'app,
+# écran "Réglages" (voir README.md et docs/03-endpoints.md). Rien de personnel
+# n'est compilé dans l'APK / le bundle.
 
-# Champ "app_token" de /api/auth/device (secret applicatif Intratone)
-portail.appToken=REDACTED
-
-# Champ "tel" de /api/auth/device : VOTRE numéro de téléphone personnel,
-# recopié tel que l'app l'envoie.
-portail.tel=REDACTED
-
-# Champ "device_id" de /api/auth/device : prendre la valeur de la capture
-# (ne pas la remplacer par celle d'adb sans comparer, cf. docs/03-endpoints.md).
-portail.deviceId=REDACTED
-
-# Champ "phonenumber" de /api/access/open/clemobil : numéro de téléphone DU
-# PORTAIL (différent de portail.tel !).
-portail.gatePhone=REDACTED
-
-# Champ "access_id" de /api/access/open/clemobil : identifiant de l'accès à ouvrir.
-portail.accessId=REDACTED
+# --- Signature du bundle Google Play (uniquement pour "bundleRelease") ---
+# Clé d'upload, à garder HORS du dépôt (ex. dans %USERPROFILE%\.android\).
+# Création : voir docs/02-android-auto.md, section "Google Play".
+release.storeFile=C:/Users/<vous>/.android/portail-auto-upload.jks
+release.storePassword=REDACTED
+release.keyAlias=portail-upload
+release.keyPassword=REDACTED

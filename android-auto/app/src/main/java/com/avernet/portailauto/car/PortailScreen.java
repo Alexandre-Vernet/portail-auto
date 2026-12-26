@@ -127,7 +127,7 @@ public final class PortailScreen extends Screen {
         statusLine = null;
         invalidate();
 
-        IntratoneClient client = ClientFactory.get();
+        IntratoneClient client = ClientFactory.get(getCarContext());
         client.openGate(new IntratoneClient.Callback<Void>() {
             @Override
             public void onSuccess(Void result) {

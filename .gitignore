@@ -5,6 +5,8 @@ captures/
 *.saz
 
 # Secrets
+*.jks
+*.keystore
 .env
 *.env
 secrets.*

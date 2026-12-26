@@ -78,6 +78,10 @@ public final class IntratoneClient {
     public void openGate(Callback<Void> callback) {
         executor.execute(() -> {
             try {
+                if (isBlank(appToken) || isBlank(tel) || isBlank(deviceId)
+                        || isBlank(gatePhone) || isBlank(accessId)) {
+                    throw new IOException("Réglages incomplets : ouvrez l'app Portail Auto sur le téléphone");
+                }
                 String jwt = ensureJwt(false);
                 try {
                     openAccess(jwt);
@@ -92,6 +96,10 @@ public final class IntratoneClient {
                 postError(callback, e);
             }
         });
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 
     private synchronized String ensureJwt(boolean forceRefresh) throws IOException {
