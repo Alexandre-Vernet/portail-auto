@@ -298,9 +298,9 @@ autre changement. Google relève cette exigence chaque année : prévoir de mont
 anthracite en dégradé et aura chaude. Pourquoi : le portail (battant,
 coulissant, garage) se confondait avec une clôture ou un garage dès qu'on le
 dessinait en petit ; la télécommande se reconnaît tout de suite et dit ce que
-fait l'app (envoyer l'ordre d'ouverture à distance). La source est
-`docs/logo/proposition-8.svg` ; les autres pistes (dont le portail) n'ont pas
-été conservées.
+fait l'app (envoyer l'ordre d'ouverture à distance). Le dessin source est
+`docs/logo/icone-app.svg` ; les autres pistes (dont le portail) n'ont pas été
+conservées.
 
 - **Icône adaptative** (minSdk 29) : `ic_launcher_background.xml` (dégradés),
   `ic_launcher_foreground.xml` (télécommande, boutons découpés en `evenOdd`,
@@ -310,12 +310,13 @@ fait l'app (envoyer l'ordre d'ouverture à distance). La source est
 - **Pas de fiche de store** : l'app n'existe qu'en test interne, aucune fiche
   n'a été créée. La seule icône qui compte est celle embarquée dans le `.aab` ;
   elle change sur le téléphone dès que la nouvelle version est installée.
-  `docs/logo/icone-play-store-512.png` (512×512, plein cadre) est un export
-  prêt à l'emploi, **inutilisé** tant qu'une fiche n'existe pas (la Play
-  Console le demanderait alors dans la fiche principale).
-- Régénérer le PNG depuis le SVG : Edge headless
+  `docs/logo/icone-play-store-512.png` (512×512, plein cadre) est gardé pour
+  la future fiche, **inutilisé** tant qu'elle n'existe pas (la Play Console le
+  demanderait dans la fiche principale). Il vient de `icone-app.svg` : pour le
+  régénérer, Edge headless
   (`msedge --headless --screenshot=… --window-size=512,512`) sur une page HTML
-  contenant le SVG en 512×512.
+  contenant le SVG en 512×512. Si le dessin change, mettre à jour ensemble le
+  SVG, les vecteurs `ic_launcher_*.xml` et ce PNG.
 - L'icône du bouton dans la voiture (`ic_state_*`) n'a pas changé.
 
 ## Maintenance : garder l'app en test sur Google Play

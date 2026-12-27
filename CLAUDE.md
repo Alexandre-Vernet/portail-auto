@@ -33,9 +33,10 @@ Voir `README.md` pour la feuille de route et l'état d'avancement.
   - `02-android-auto.md` — app Android Auto : structure, config, build.
   - `03-endpoints.md` — les 2 endpoints Intratone et comment retrouver chaque
     valeur à saisir dans l'écran « Réglages » de l'app.
-  - `logo/` — icône de l'app : `proposition-8.svg` (source, retenue) et
-    `icone-play-store-512.png` (export 512×512, inutilisé tant qu'aucune fiche
-    de store n'existe).
+  - `logo/` — `icone-app.svg` : dessin source de l'icône (reporté à la main
+    dans les vecteurs `ic_launcher_*.xml`) ; `icone-play-store-512.png` :
+    export 512×512 gardé pour la future fiche de store (inutilisé tant
+    qu'elle n'existe pas).
 - `captures/` — captures brutes (ignoré par git, peut contenir des secrets).
 - `android-auto/` — app Car App Library (Java). Secrets saisis dans l'app
   (écran « Réglages ») ; `local.properties` (ignoré par git) ne garde que

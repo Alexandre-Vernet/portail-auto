@@ -126,7 +126,8 @@ voir [`docs/02-android-auto.md`](docs/02-android-auto.md).
   Détails, pièges rencontrés et méthode de diagnostic dans
   `docs/02-android-auto.md`.
 - **Nouvelle icône (27/12/2026)** : télécommande ambrée avec ondes radio
-  (`docs/logo/proposition-8.svg`), embarquée dans la version `versionCode` 3
+  (source `docs/logo/icone-app.svg`, vecteurs `ic_launcher_*.xml`), embarquée
+  dans la version `versionCode` 3
   (nouvelle release à envoyer en test interne). Aucune fiche de store n'a été
   créée : l'icône vient uniquement du `.aab` ; voir `docs/02-android-auto.md`.
 - **Ne pas installer l'app Intratone du Play Store** : elle invalide

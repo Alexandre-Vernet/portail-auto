@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Télécommande ambrée + ondes radio (docs/logo/proposition-8.svg).
+<!-- Télécommande ambrée + ondes radio (docs/logo/icone-app.svg).
      Viewport 108dp ; zone sûre de l'icône adaptative = cercle central de 66dp
      (de 21 à 87). Le dessin d'origine va de y=25,6 à y=90 : on le remonte de
      3,5 pour qu'il tienne entre y=22,1 et y=86,5. -->
