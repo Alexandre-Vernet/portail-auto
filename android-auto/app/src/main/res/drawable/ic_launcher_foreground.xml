@@ -1,20 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Même portail que ic_state_idle, dans la zone sûre de l'icône adaptative
-     (viewport 108dp, zone sûre = cercle central de 66dp). -->
+<!-- Télécommande ambrée + ondes radio (docs/logo/proposition-8.svg).
+     Viewport 108dp ; zone sûre de l'icône adaptative = cercle central de 66dp
+     (de 21 à 87). Le dessin d'origine va de y=25,6 à y=90 : on le remonte de
+     3,5 pour qu'il tienne entre y=22,1 et y=86,5. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M26,28 h56 v7 h-56 z M26,28 h7 v54 h-7 z M75,28 h7 v54 h-7 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M37,40 h15 v36 h-15 z M41,44 h3 v28 h-3 z M46,44 h3 v28 h-3 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M56,40 h15 v36 h-15 z M60,44 h3 v28 h-3 z M65,44 h3 v28 h-3 z" />
+    <group android:translateY="-3.5">
+        <!-- Ondes radio -->
+        <path
+            android:pathData="M49.1,38.7 A8,8 0 0 1 58.9,38.7"
+            android:strokeColor="#FFC107"
+            android:strokeWidth="3.2"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M45.4,34 A14,14 0 0 1 62.6,34"
+            android:strokeColor="#FFC107"
+            android:strokeAlpha="0.7"
+            android:strokeWidth="3.2"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M41.7,29.2 A20,20 0 0 1 66.3,29.2"
+            android:strokeColor="#FFC107"
+            android:strokeAlpha="0.4"
+            android:strokeWidth="3.2"
+            android:strokeLineCap="round" />
+
+        <!-- Boîtier avec boutons et anneau découpés (evenOdd) -->
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M52,44 H56 A14,14 0 0 1 70,58 V76 A14,14 0 0 1 56,90 H52 A14,14 0 0 1 38,76 V58 A14,14 0 0 1 52,44 Z
+                M50.7,53 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0 Z
+                M45,69 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z
+                M44.3,83 a2.7,2.7 0 1,0 5.4,0 a2.7,2.7 0 1,0 -5.4,0 Z
+                M58.3,83 a2.7,2.7 0 1,0 5.4,0 a2.7,2.7 0 1,0 -5.4,0 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0"
+                    android:startY="44"
+                    android:endX="0"
+                    android:endY="90">
+                    <item android:offset="0" android:color="#FFFFD54F" />
+                    <item android:offset="1" android:color="#FFFF8F00" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
 </vector>

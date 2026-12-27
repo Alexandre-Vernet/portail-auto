@@ -104,7 +104,7 @@ voir [`docs/02-android-auto.md`](docs/02-android-auto.md).
 6. **[FAIT]** Test dans la vraie voiture (Seat Leon 2017, USB) : l'app
    sideloadée était **refusée** par le validateur d'Android Auto
    (`CAR.VALIDATOR … DENIED`, catégorie IOT) ; installée via **Google Play
-   (test fermé)**, elle apparaît et fonctionne (voir `docs/02-android-auto.md`).
+   (test interne)**, elle apparaît et fonctionne (voir `docs/02-android-auto.md`).
 7. **[ABANDONNÉ]** Remplacer l'app Intratone patchée par celle du Play Store :
    l'installer invalide l'enregistrement de l'appareil et casse notre app
    (`API_AUTHFAILED`, voir `docs/03-endpoints.md`). On garde la version
@@ -125,6 +125,10 @@ voir [`docs/02-android-auto.md`](docs/02-android-auto.md).
   `android-auto/local.properties` (modèle : `local.properties.example`).
   Détails, pièges rencontrés et méthode de diagnostic dans
   `docs/02-android-auto.md`.
+- **Nouvelle icône (27/12/2026)** : télécommande ambrée avec ondes radio
+  (`docs/logo/proposition-8.svg`), embarquée dans la version `versionCode` 3
+  (nouvelle release à envoyer en test interne). Aucune fiche de store n'a été
+  créée : l'icône vient uniquement du `.aab` ; voir `docs/02-android-auto.md`.
 - **Ne pas installer l'app Intratone du Play Store** : elle invalide
   l'enregistrement de l'appareil utilisé par notre app (`API_AUTHFAILED`).
   Garder la version patchée (`captures/apk-patched/`) ; correctif et

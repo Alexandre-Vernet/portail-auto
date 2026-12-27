@@ -33,6 +33,9 @@ Voir `README.md` pour la feuille de route et l'état d'avancement.
   - `02-android-auto.md` — app Android Auto : structure, config, build.
   - `03-endpoints.md` — les 2 endpoints Intratone et comment retrouver chaque
     valeur à saisir dans l'écran « Réglages » de l'app.
+  - `logo/` — icône de l'app : `proposition-8.svg` (source, retenue) et
+    `icone-play-store-512.png` (export 512×512, inutilisé tant qu'aucune fiche
+    de store n'existe).
 - `captures/` — captures brutes (ignoré par git, peut contenir des secrets).
 - `android-auto/` — app Car App Library (Java). Secrets saisis dans l'app
   (écran « Réglages ») ; `local.properties` (ignoré par git) ne garde que
@@ -57,8 +60,9 @@ Voir `README.md` pour la feuille de route et l'état d'avancement.
     contenir aucune donnée personnelle (vérifié : 0 occurrence).
     `local.properties` ne garde que `sdk.dir` et les clés `release.*`
     (signature du bundle).
-- **Distribution : Google Play, test fermé** (compte développeur de
-  l'utilisateur) — **validé en voiture le 26/12/2026**. Pour livrer une nouvelle
+- **Distribution : Google Play, test interne** (compte développeur de
+  l'utilisateur, aucune fiche de store créée) — **validé en voiture le
+  26/12/2026**. Pour livrer une nouvelle
   version : incrémenter `versionCode`, `.\gradlew.bat bundleRelease`, envoyer
   l'`.aab` dans la Play Console ; garder `targetSdk` au niveau exigé par Google.
   Pourquoi : en vraie voiture, le validateur d'Android Auto

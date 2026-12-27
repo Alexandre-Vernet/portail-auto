@@ -35,6 +35,7 @@ android-auto/
       res/
         xml/automotive_app_desc.xml  — déclare la capacité Car App "template"
         drawable/ic_state_*.xml      — icônes du bouton (repos / succès / échec)
+        drawable/ic_launcher_*.xml   — icône de l'app (fond, premier plan, monochrome)
         layout/activity_main.xml     — layout de l'écran TÉLÉPHONE uniquement
         values/, mipmap-anydpi-v26/
 ```
@@ -175,7 +176,7 @@ Autre piège évité : un gabarit en état « chargement » (`GridItem`,
      `adb install -r -i com.android.vending` (`installerPackageName` =
      `com.android.vending`, mais `initiatingPackageName` reste
      `com.android.shell`).
-   - **RÉSOLU (26/12/2026)** : diffusion via **Google Play (test fermé)**.
+   - **RÉSOLU (26/12/2026)** : diffusion via **Google Play (test interne)**.
      Installée depuis le Play Store (`installerPackageName` et
      `initiatingPackageName` = `com.android.vending`), l'app **apparaît dans la
      voiture** (Seat Leon 2017, USB) et fonctionne. La déclaration du facteur de
@@ -273,7 +274,8 @@ réinitialiser (Play App Signing), mais c'est une démarche en plus.
 d'upload ; Google re-signe avec sa propre clé pour la diffusion).
 
 **À chaque nouvelle version envoyée** : incrémenter `versionCode` dans
-`app/build.gradle` (Google refuse deux fois le même). Actuellement : 2.
+`app/build.gradle` (Google refuse deux fois le même). Actuellement : 3
+(`versionName` 1.1).
 
 **Niveau d'API cible** : la Play Console a exigé `targetSdk` 36 (message « Votre
 appli cible actuellement le niveau d'API 35… »). Passé à 36 le 26/12/2026
@@ -290,6 +292,32 @@ autre changement. Google relève cette exigence chaque année : prévoir de mont
   *l'app Intratone*, pas de la nôtre : changer de signature pour notre app ne
   modifie pas le `device_id` à saisir.
 
+## Icône de l'app
+
+**Choix (27/12/2026)** : une télécommande ambrée avec ses ondes radio, sur fond
+anthracite en dégradé et aura chaude. Pourquoi : le portail (battant,
+coulissant, garage) se confondait avec une clôture ou un garage dès qu'on le
+dessinait en petit ; la télécommande se reconnaît tout de suite et dit ce que
+fait l'app (envoyer l'ordre d'ouverture à distance). La source est
+`docs/logo/proposition-8.svg` ; les autres pistes (dont le portail) n'ont pas
+été conservées.
+
+- **Icône adaptative** (minSdk 29) : `ic_launcher_background.xml` (dégradés),
+  `ic_launcher_foreground.xml` (télécommande, boutons découpés en `evenOdd`,
+  remontée de 3,5 pour rester dans la zone sûre de 66 dp),
+  `ic_launcher_monochrome.xml` (icônes thématiques Android 13+).
+  Les vecteurs Android n'ont pas de masque : les découpes sont des sous-chemins.
+- **Pas de fiche de store** : l'app n'existe qu'en test interne, aucune fiche
+  n'a été créée. La seule icône qui compte est celle embarquée dans le `.aab` ;
+  elle change sur le téléphone dès que la nouvelle version est installée.
+  `docs/logo/icone-play-store-512.png` (512×512, plein cadre) est un export
+  prêt à l'emploi, **inutilisé** tant qu'une fiche n'existe pas (la Play
+  Console le demanderait alors dans la fiche principale).
+- Régénérer le PNG depuis le SVG : Edge headless
+  (`msedge --headless --screenshot=… --window-size=512,512`) sur une page HTML
+  contenant le SVG en 512×512.
+- L'icône du bouton dans la voiture (`ic_state_*`) n'a pas changé.
+
 ## Maintenance : garder l'app en test sur Google Play
 
 **Décision (26/12/2026)** : l'app reste sur une **piste de test** (jamais en
@@ -299,19 +327,14 @@ exigerait une fiche complète, une politique de confidentialité et une revue
 Android Auto ; et elle exposerait publiquement le risque déjà noté dans
 `CLAUDE.md` (l'app imite l'app officielle auprès d'une API privée).
 
-**Vérifié** : installée depuis la piste de test **fermée**, l'app apparaît et
-fonctionne dans la voiture (Seat Leon 2017, USB).
+**Vérifié** : installée depuis la piste de test **interne** (c'est la seule
+piste utilisée, pas de test fermé), l'app apparaît et fonctionne dans la
+voiture (Seat Leon 2017, USB). Aucune fiche de store n'a été créée.
 
 **Non vérifié** (à confirmer dans la Play Console, pas de source officielle
-consultée) :
-- aucune expiration automatique d'une version active sur une piste de test
-  n'est connue ; surveiller quand même l'état de la version dans la console ;
-- le test **interne** (pas de revue de Google, version disponible en quelques
-  minutes, jusqu'à 100 testeurs) serait plus pratique que le test fermé pour les
-  mises à jour, mais **n'a pas été testé en voiture** : même origine « Play
-  Store », donc très probablement accepté. Pour l'essayer : envoyer le même
-  `.aab` dans les deux pistes, installer depuis l'interne, retester en voiture
-  (logs : chercher `CAR.VALIDATOR`, voir « Pièges rencontrés » n°5).
+consultée) : aucune expiration automatique d'une version active sur une piste
+de test n'est connue ; surveiller quand même l'état de la version dans la
+console.
 
 **À surveiller régulièrement** :
 - **`targetSdk`** : Google relève chaque année le niveau exigé (la console
@@ -348,14 +371,14 @@ consultée) :
 - [x] Écran voiture (via le Desktop Head Unit) : **fonctionne**, le bouton
   s'affiche et ouvre le portail.
 - [x] Test dans la vraie voiture (Seat Leon 2017, USB) : **fonctionne depuis
-  la version installée via Google Play** (test fermé, `versionCode` 2,
+  la version installée via Google Play** (test interne, `versionCode` 2,
   `targetSdk` 36). Avant : échec, l'app sideloadée était écartée par
   `CAR.VALIDATOR` (« failed all other checks », voir « Pièges rencontrés »
   n°5), même avec mode développeur + « Sources inconnues » ; le DHU ne
   reproduit pas ce contrôle.
 - [x] Secrets sortis du build (saisie dans l'app) ; bundle `.aab` signé généré,
   sans aucune donnée personnelle.
-- [x] Diffusion sur Google Play (test fermé), installation depuis le Play Store.
+- [x] Diffusion sur Google Play (test interne), installation depuis le Play Store.
 - ~~Remplacer l'app Intratone patchée par celle du Play Store~~ : **abandonné**
   (invalide l'enregistrement de l'appareil, voir `docs/03-endpoints.md`). On
   peut en revanche retirer le certificat CA de HTTP Toolkit du téléphone quand
